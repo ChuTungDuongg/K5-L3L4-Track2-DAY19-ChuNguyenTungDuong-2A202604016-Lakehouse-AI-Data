@@ -140,7 +140,7 @@ Lượt pytest ban đầu phát cảnh báo khi dọn thư mục tạm cũ của
 
 Bằng chứng kỹ thuật đáp ứng các hành vi kiểm tra của 100 điểm core và phần stretch tối đa 5 điểm. Đây là đối chiếu với rubric, còn điểm chính thức và phần giải thích tại lớp thuộc đánh giá của TA. Log đạt không xác nhận năng lực tự giải thích của học viên.
 
-Công cụ AI sử dụng là OpenAI Codex cùng các agent hỗ trợ rà soát yêu cầu và hợp đồng kiểm thử.Tôi đã sự dụng AI gợi ý code để triển khai mã còn thiếu trong mục TODO, lựa chọn cách tổ chức khóa cache, chính tôi thực thi terminal, đọc kết quả, lưu bằng chứng và soạn báo cáo. Skill `humanizer-viet-academic` được dùng để hỗ trợ tôi ra quyết định nội dung để biên tập văn phong tiếng Việt và giữ nguyên số liệu. Các lượt test và assertion trong báo cáo do tôi và Codex gợi ý hàm thực hiện qua công cụ trên máy.
+Công cụ AI sử dụng là OpenAI Codex cùng các agent hỗ trợ rà soát yêu cầu và hợp đồng kiểm thử. Tôi đã sự dụng AI gợi ý code để triển khai mã còn thiếu trong mục TODO, lựa chọn cách tổ chức khóa cache, tôi cũng thực thi terminal, đọc kết quả, lưu bằng chứng và soạn báo cáo. Skill `humanizer-viet-academic` được dùng để hỗ trợ tôi ra quyết định nội dung để biên tập văn phong tiếng Việt và giữ nguyên số liệu. Các lượt test và assertion trong báo cáo do tôi và Codex gợi ý hàm thực hiện qua công cụ trên máy.
 
 ## 7. Tài liệu tham khảo
 
