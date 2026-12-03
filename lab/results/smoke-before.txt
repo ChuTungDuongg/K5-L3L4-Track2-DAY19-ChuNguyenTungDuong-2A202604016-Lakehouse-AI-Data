@@ -1,0 +1,8 @@
+=== LAB 19 Smoke Run (Starter Template) ===
+[M1 Time Travel]        read_did_not_rollback=False
+[M2 Direct vs Catalog]  direct_write_blocked=False
+[M3 Delete-Still-There] exists_after_delete=False | exists_after_purge=True
+[M4 Hash Re-Embed]      initial=0 | incremental=0
+[M5 Partition Pruning]  files_pruned=0
+[S1 Iceberg v2 -> v3]   format_version=2
+Starter template ran cleanly without crashing. Now complete TODO 1-7!
