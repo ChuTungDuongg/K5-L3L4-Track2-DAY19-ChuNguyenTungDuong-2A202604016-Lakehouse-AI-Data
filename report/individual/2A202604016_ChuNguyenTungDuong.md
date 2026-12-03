@@ -14,7 +14,7 @@
 | Môi trường thực tế | Windows 11, build 26100, CPython 3.12.13 trong `.venv` |
 | Dependency trực tiếp | NumPy 2.0.2 và pytest 8.4.2, đúng bản ghim trong requirements |
 
-Báo cáo này là bản ghi kỹ thuật do OpenAI Codex soạn theo yêu cầu của học viên, học viên đã dò lại, kiểm tra kết hợp với codex để đưa ra quyết định nội dung cho bài báo cáo. Codex đã đọc đề, phối hợp với học viên để triển khai mã, lựa chọn cách triển khai, hỗ trợ học viên tự chạy terminal và kiểm thử qua công cụ trong phiên làm việc. Phần sử dụng AI ở mục 6 ghi rõ phạm vi hỗ trợ và mức xác minh hiện có.
+Trong quá trình thực hiện bài thực hành, học viên sử dụng OpenAI Codex để hỗ trợ phân tích yêu cầu, gợi ý triển khai mã nguồn, lựa chọn giải pháp kỹ thuật, kiểm thử và biên tập nội dung báo cáo. Phạm vi sử dụng AI, mức độ tham gia của học viên và quá trình tự kiểm chứng được trình bày chi tiết tại mục 6.
 
 Thông tin môi trường, thời điểm thu thập bằng chứng và SHA-256 của mã nguồn nằm trong [environment.json](../../lab/results/environment.json). Commit chứa báo cáo và log được ghi trong lịch sử `main`, còn commit ở bảng trên xác định phiên bản mã nguồn được kiểm thử.
 
