@@ -1,6 +1,6 @@
-"""LAB 19 Starter Template — Day 19: Lakehouse & AI Data Management (LogiX-VN Zero-Key Edition).
+"""LAB 19 — Day 19: Lakehouse & AI Data Management (LogiX-VN Zero-Key Edition).
 
-Complete the 7 numbered TODO functions across the 5 Core Milestones + Stretch v2->v3:
+Implement the 5 Core Milestones and the Stretch v2->v3 drill:
 - Milestone 1 (Core — Primary Grading Proof): build_run_manifest, run_time_travel_proof
 - Milestone 2 (Core): run_direct_vs_catalog_drill
 - Milestone 3 (Core — Primary Grading Proof): run_delete_but_still_there_drill
@@ -326,23 +326,33 @@ def run_partition_pruning_drill(warehouse_dir: Optional[Path] = None) -> Dict[st
 # STRETCH S1 (Bonus / Integrated): Iceberg v2 -> v3 Upgrade Drill (Puffin DV + _row_id)
 # =============================================================================
 def run_v2_to_v3_upgrade_drill(warehouse_dir: Optional[Path] = None) -> Dict[str, Any]:
-    """TODO 7: Start with a format-version=2 table, commit snap_v2, upgrade to format-version=3,
+    """Start with a format-version=2 table, commit snap_v2, upgrade to format-version=3,
     perform a logical delete (writing a JSON sidecar simulating a deletion vector) creating snap_v3,
     and verify Time Travel works across BOTH v2 and v3 snapshots.
     """
-    _ = warehouse_dir
+    catalog = LocalIcebergCatalog(_warehouse_dir(warehouse_dir))
+    table = catalog.create_table("logix.policy_v2_to_v3", format_version=2)
+    snap_v2, _ = table.append_rows(_load_chunks("logix_corpus_v1.json"))
+    table.upgrade_to_v3()
+    snap_v3 = table.logical_delete(["CHUNK-SLA-04B"])
+    v2_rows = table.read_rows(snapshot_id=snap_v2)
+    v3_rows = table.read_rows(snapshot_id=snap_v3)
+    sidecars = list((table.table_dir / "puffin").glob("dv-*.json"))
     return {
-        "format_version_after_upgrade": 2,
-        "v2_snapshot_count": 0,
-        "v3_snapshot_count": 0,
-        "puffin_dv_created": False,
-        "row_ids_present": False,
+        "format_version_after_upgrade": table.format_version,
+        "v2_snapshot_count": len(v2_rows),
+        "v3_snapshot_count": len(v3_rows),
+        "puffin_dv_created": any(
+            json.loads(path.read_text(encoding="utf-8")).get("deleted_row_ids")
+            for path in sidecars
+        ),
+        "row_ids_present": bool(v2_rows and v3_rows) and all("_row_id" in r for r in v2_rows + v3_rows),
     }
 
 
 def main() -> None:
-    """Smoke runner so the starter executes cleanly out of the box (Gate G7)."""
-    print("=== LAB 19 Smoke Run (Starter Template) ===")
+    """Run all milestones against independent temporary warehouses."""
+    print("=== LAB 19 Smoke Run ===")
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         m1 = run_time_travel_proof(base / "m1")
@@ -363,7 +373,7 @@ def main() -> None:
         print(f"[M5 Partition Pruning]  files_pruned={m5['files_pruned']}")
         s1 = run_v2_to_v3_upgrade_drill(base / "s1")
         print(f"[S1 Iceberg v2 -> v3]   format_version={s1['format_version_after_upgrade']}")
-    print("Starter template ran cleanly without crashing. Now complete TODO 1-7!")
+    print("All milestone drills completed without crashing; run pytest to verify their results.")
 
 
 if __name__ == "__main__":
