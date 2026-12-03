@@ -29,6 +29,21 @@ from lakehouse_engine import (
 RAW_DATA_DIR = Path(__file__).resolve().parent.parent / "raw-data"
 
 
+def _load_chunks(filename: str) -> List[Dict[str, Any]]:
+    """Load the supplied corpus and attach its canonical content hashes."""
+    rows = json.loads((RAW_DATA_DIR / filename).read_text(encoding="utf-8"))
+    for row in rows:
+        row["chunk_hash"] = compute_chunk_hash(row["text"])
+    return rows
+
+
+def _warehouse_dir(warehouse_dir: Optional[Path]) -> Path:
+    """Keep generated artifacts available to callers, including the M1 manifest."""
+    if warehouse_dir is None:
+        return Path(tempfile.mkdtemp(prefix="lab19_"))
+    return Path(warehouse_dir)
+
+
 # =============================================================================
 # MILESTONE 1 (Core · 25m — Primary Grading Proof): Time-Travel Proof & Run Manifest
 # =============================================================================
@@ -41,15 +56,22 @@ def build_run_manifest(
     prompt_version: str = "ops-assistant-v2.3",
     index_version: str = "cosine-mrl64-v1",
 ) -> Dict[str, Any]:
-    """TODO 1: Construct the reproducibility contract JSON object pinning
+    """Construct the reproducibility contract JSON object pinning
     snapshot_id alongside model_id, dimension, prompt_version, and index_version.
     """
-    _ = (run_id, table_name, snapshot_id, model_id, dimension, prompt_version, index_version)
-    return {}
+    return {
+        "run_id": run_id,
+        "table": table_name,
+        "snapshot_id": int(snapshot_id),
+        "model_id": model_id,
+        "dimension": int(dimension),
+        "prompt_version": prompt_version,
+        "index_version": index_version,
+    }
 
 
 def run_time_travel_proof(warehouse_dir: Optional[Path] = None) -> Dict[str, Any]:
-    """TODO 2: Reconstruct the exact historical index input of an older agent answer
+    """Reconstruct the exact historical index input of an older agent answer
     using `run_manifest.json` after the policy corpus has been updated to v2.
 
     Steps:
@@ -72,16 +94,35 @@ def run_time_travel_proof(warehouse_dir: Optional[Path] = None) -> Dict[str, Any
         - historical_chunk_hashes: List[str]
         - read_did_not_rollback: bool
     """
-    _ = warehouse_dir
+    base_dir = _warehouse_dir(warehouse_dir)
+    catalog = LocalIcebergCatalog(base_dir)
+    table_name = "logix.policy_chunks"
+    table = catalog.create_table(table_name, format_version=2)
+    snap_v1, _ = table.append_rows(_load_chunks("logix_corpus_v1.json"))
+
+    manifest = build_run_manifest("run-20261203-2A202604016-m1", table_name, snap_v1)
+    manifest_path = base_dir / "run_manifest.json"
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    snap_v2 = table.replace_rows_by_key(_load_chunks("logix_corpus_v2_update.json"), key_field="chunk_id")
+    loaded_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    historical_table = catalog.load_table(loaded_manifest["table"])
+    historical_rows = historical_table.read_rows(snapshot_id=loaded_manifest["snapshot_id"])
+    latest_rows = table.read_rows()
+    current_snapshot = table.current_snapshot_id
     return {
-        "manifest_path": "",
-        "snap_v1": 0,
-        "snap_v2": 0,
-        "current_snapshot_after_time_travel": -1,
-        "historical_cod_text": "",
-        "latest_cod_text": "",
-        "historical_chunk_hashes": [],
-        "read_did_not_rollback": False,
+        "manifest_path": str(manifest_path),
+        "snap_v1": snap_v1,
+        "snap_v2": snap_v2,
+        "current_snapshot_after_time_travel": current_snapshot,
+        "historical_cod_text": next(r["text"] for r in historical_rows if r["chunk_id"] == "CHUNK-COD-01A"),
+        "latest_cod_text": next(r["text"] for r in latest_rows if r["chunk_id"] == "CHUNK-COD-01A"),
+        "historical_chunk_hashes": [r["chunk_hash"] for r in historical_rows],
+        "read_did_not_rollback": current_snapshot == snap_v2,
     }
 
 

@@ -1,0 +1,1 @@
+Copied actual M1 manifest without changing its bytes
