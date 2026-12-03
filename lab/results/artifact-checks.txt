@@ -1,0 +1,6 @@
+PASS all local report links resolve to existing files
+PASS source and manifest hashes match environment.json and tested source commit
+PASS generated manifest uses LF and is stable under repository line-ending rules
+PASS saved manifest corresponds to recorded M1 snapshot
+PASS final pytest logs contain 35 passed tests across four suites
+PASS report identity matches student information

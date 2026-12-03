@@ -1,0 +1,72 @@
+{
+  "operation": "reorganize existing changes into milestone commits",
+  "created_at": "2026-12-03T16:37:01.455184+07:00",
+  "original_remote_main": "76a659d9a7e81d01e44acbe47c19c92cdff26350",
+  "base_commit": "928a42e5b4e957af73319e24a3b80dc112491c88",
+  "milestones": [
+    {
+      "milestone": "CP0",
+      "commit": "79661b7db8b69d7824dac572f855978e29a03602",
+      "test_log": "lab/results/milestones/frozen-cp0.txt"
+    },
+    {
+      "milestone": "M1",
+      "commit": "ef3995cc2b10752b14ba2403509e95649f60c17d",
+      "functions": [
+        "build_run_manifest",
+        "run_time_travel_proof"
+      ],
+      "test_log": "lab/results/milestones/pytest-m1.txt"
+    },
+    {
+      "milestone": "M2",
+      "commit": "cdcd8bc81ea94eeb1ccd08dcea591511ac65e991",
+      "functions": [
+        "run_direct_vs_catalog_drill"
+      ],
+      "test_log": "lab/results/milestones/pytest-m2.txt"
+    },
+    {
+      "milestone": "M3",
+      "commit": "15e1ffecaf4f6386df739e909b1aedc2e4a11b77",
+      "functions": [
+        "run_delete_but_still_there_drill"
+      ],
+      "test_log": "lab/results/milestones/pytest-m3.txt"
+    },
+    {
+      "milestone": "M4",
+      "commit": "81f59a49d5eef4619c3eb38dc8aa6d07af68e030",
+      "functions": [
+        "reembed_incremental"
+      ],
+      "test_log": "lab/results/milestones/pytest-m4.txt"
+    },
+    {
+      "milestone": "M5",
+      "commit": "d199ba062f6623ae5fea3c50b17d385dc26b792d",
+      "functions": [
+        "run_partition_pruning_drill"
+      ],
+      "test_log": "lab/results/milestones/pytest-m5.txt"
+    },
+    {
+      "milestone": "S1",
+      "commit": "2de1fc6259197b26d5712bf038ca951bc3f9d44a",
+      "functions": [
+        "run_v2_to_v3_upgrade_drill",
+        "main"
+      ],
+      "test_log": "lab/results/milestones/pytest-s1.txt"
+    }
+  ],
+  "source_equivalence": {
+    "original_source_commit": "8e49199fb7a689e0c85e74bba8c45ef7ae5ec620",
+    "rebuilt_source_commit": "2de1fc6259197b26d5712bf038ca951bc3f9d44a",
+    "template_sha256": "1ef8129520d0f47aad92ec34ece6fc6cb876cb93c1c474d944761990ff6a84fa",
+    "exact_match": true
+  },
+  "preserved_report_from": "76a659d9a7e81d01e44acbe47c19c92cdff26350",
+  "original_evidence_files_preserved": true,
+  "note": "History was reorganized at the recorded time. Existing logs retain their original commit references. New milestone logs come from actual tests of the rebuilt commits. Commit timestamps were not backdated."
+}

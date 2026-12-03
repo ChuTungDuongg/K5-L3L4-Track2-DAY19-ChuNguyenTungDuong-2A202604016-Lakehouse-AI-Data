@@ -1,0 +1,22 @@
+PASS duplicate hashes in one batch: 1 embed call, 1 row, inputs unchanged
+PASS repeated batch: 0 embed calls, old rows preserved, input list unchanged
+PASS model cutover: new model creates a separate row and preserves old vector
+PASS dimension cutover: 128d creates a separate key and preserves both prior rows
+PASS empty batch: existing vectors preserved, 0 embed calls
+PASS invalid dimension: embedder ValueError propagated, input cache unchanged
+PASS manifest: snapshot and dimension normalized to int, table key matches guide
+PASS optional warehouse: manifest remains readable after function returns and uses LF
+PASS metadata timestamp: explicit UTC+07:00 requires no tzdata dependency
+Saved environment.json; drill-results.json and copied run_manifest.json are from reproduce.txt run
+{
+  "executed_at": "2026-12-03T16:08:17.735070+07:00",
+  "timezone": "Asia/Saigon",
+  "operator": "OpenAI Codex via terminal tools, at the request of Chu Nguyen Tung Duong",
+  "source_commit": "8e49199fb7a689e0c85e74bba8c45ef7ae5ec620",
+  "python": "3.12.13",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "numpy": "2.0.2",
+  "pytest": "8.4.2",
+  "template_sha256": "1ef8129520d0f47aad92ec34ece6fc6cb876cb93c1c474d944761990ff6a84fa",
+  "manifest_sha256": "d5451face6ea35345e6d8b4bbe742a240e3d3bc7b4167041cde42a87d855796c"
+}

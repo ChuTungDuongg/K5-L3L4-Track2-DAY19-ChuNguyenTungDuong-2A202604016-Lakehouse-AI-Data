@@ -1,0 +1,2 @@
+PASS executed the report reproduction snippet; copied manifest matches source bytes and uses LF
+Source commit: 8e49199fb7a689e0c85e74bba8c45ef7ae5ec620
