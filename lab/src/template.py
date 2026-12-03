@@ -130,7 +130,7 @@ def run_time_travel_proof(warehouse_dir: Optional[Path] = None) -> Dict[str, Any
 # MILESTONE 2 (Core · 15m): Direct Path (Read-Only) vs. Catalog Read/Write
 # =============================================================================
 def run_direct_vs_catalog_drill(warehouse_dir: Optional[Path] = None) -> Dict[str, Any]:
-    """TODO 3: Contrast reading directly by file path (read-only) vs. reading & writing
+    """Contrast reading directly by file path (read-only) vs. reading & writing
     atomically through LocalIcebergCatalog.
 
     Expected return keys:
@@ -139,12 +139,25 @@ def run_direct_vs_catalog_drill(warehouse_dir: Optional[Path] = None) -> Dict[st
         - catalog_count_after_write: int
         - catalog_snapshot_advanced: bool
     """
-    _ = warehouse_dir
+    catalog = LocalIcebergCatalog(_warehouse_dir(warehouse_dir))
+    table = catalog.create_table("logix.policy_chunks", format_version=2)
+    snap_before, _ = table.append_rows(_load_chunks("logix_corpus_v1.json"))
+    direct_reader = DirectPathTableReader(table.metadata_path)
+    direct_rows = direct_reader.read_rows()
+    extra_chunk = _load_chunks("logix_recalled_chunk.json")
+    direct_write_blocked = False
+    try:
+        direct_reader.write_rows(extra_chunk)
+    except PermissionError:
+        direct_write_blocked = True
+
+    catalog_table = catalog.load_table("logix.policy_chunks")
+    snap_after, _ = catalog_table.append_rows(extra_chunk)
     return {
-        "direct_read_count": 0,
-        "direct_write_blocked": False,
-        "catalog_count_after_write": 0,
-        "catalog_snapshot_advanced": False,
+        "direct_read_count": len(direct_rows),
+        "direct_write_blocked": direct_write_blocked,
+        "catalog_count_after_write": len(catalog_table.read_rows()),
+        "catalog_snapshot_advanced": snap_after > snap_before,
     }
 
 
